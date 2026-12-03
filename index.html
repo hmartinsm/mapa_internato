@@ -420,6 +420,65 @@
     }
     .popup-link:hover { text-decoration: underline; }
 
+    .road-calc {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .road-calc-title {
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .road-calc-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .road-calc-row select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 11.5px;
+      background: #fff;
+    }
+
+    .road-calc-result {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background: #e2e8f0; }
+
     .mobile-toggle {
       display: none;
     }
@@ -458,7 +517,8 @@
         <div class="search-row">
           <input type="text" id="searchInput" placeholder="Buscar cidade, moradia, curso..." />
           <select id="sortSelect" title="Ordenar lista">
-            <option value="dist">Mais perto de BH</option>
+            <option value="dist">Mais perto (estrada)</option>
+            <option value="distDesc">Mais longe (estrada)</option>
             <option value="alpha">Ordem A–Z</option>
             <option value="vagasDesc">Mais vagas</option>
             <option value="vagasAsc">Menos vagas</option>
@@ -469,9 +529,28 @@
 
         <div class="toggles-row">
           <label class="toggle-pill on" id="pillDefined"><input type="checkbox" id="chkDefined" checked hidden /> 🔒 Incluir já definidos</label>
+          <label class="toggle-pill" id="pillIndiv" title="Cidades com quartos individuais para todos (inclui condicionais: Bom Despacho e Papagaios hotel)"><input type="checkbox" id="chkIndiv" hidden /> 🛏️ Quartos individuais</label>
           <label class="toggle-pill" id="pillCar"><input type="checkbox" id="chkCar" hidden /> 🚗 UBS distante / sem transp.</label>
           <label class="toggle-pill" id="pillShared"><input type="checkbox" id="chkShared" hidden /> 🏠 Moradia compartilhada</label>
           <label class="toggle-pill" id="pillCeae"><input type="checkbox" id="chkCeae" hidden /> 🏥 Visita CEAE Samonte</label>
+        </div>
+
+        <div class="road-calc">
+          <div class="road-calc-title">
+            <span>🛣️ Distância entre cidades (estrada)</span>
+            <label style="font-weight:500;font-size:10.5px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+              <input type="checkbox" id="chkSortFromOrigin" checked /> Ordenar a partir de "De"
+            </label>
+          </div>
+          <div class="road-calc-row">
+            <select id="originSelect" title="Cidade de origem"></select>
+            <button class="btn-mini" id="btnSwapCities" title="Inverter origem e destino">⇄</button>
+            <select id="destSelect" title="Cidade de destino"></select>
+            <button class="btn-mini" id="btnClearRoute" title="Limpar rota do mapa">✕</button>
+          </div>
+          <div class="road-calc-result" id="roadResult">
+            <span>Selecione 2 cidades para traçar a rota por estrada.</span>
+          </div>
         </div>
       </div>
 
@@ -504,169 +583,197 @@
       // DISPONÍVEIS (28 municípios, 94 vagas)
       {
         name: "Araújos", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -19.9480, lng: -45.1660, wifi: "fcmmg2022", ceae: true,
+        lat: -19.9480, lng: -45.1660, roadBH: 152, wifi: "fcmmg2022", ceae: true,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q p/ 4 pessoas)",
         compartilhada: "Dupla masculina de Fisioterapia FCMMG", ubsDistante: false, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social, área de serviço e garagem para 3 carros. Moradia compartilhada com dupla masculina da Fisioterapia FCMMG."
       },
       {
         name: "Bambuí", vagas: 5, tipo: "Casa", status: "disponivel",
-        lat: -20.0167, lng: -45.9797, wifi: "Etiqueta atrás do modem", ceae: true,
+        lat: -20.0167, lng: -45.9797, roadBH: 260, wifi: "Etiqueta atrás do modem", ceae: true,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 5 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "03 quartos, sala, cozinha, banheiro social e quintal."
       },
       {
         name: "Belo Vale", vagas: 2, tipo: "Apartamento", status: "disponivel",
-        lat: -20.4080, lng: -44.0240, wifi: "Etiqueta atrás do modem", ceae: false,
+        lat: -20.4080, lng: -44.0240, roadBH: 74, wifi: "Etiqueta atrás do modem", ceae: false,
+        quartos: 2, indiv: "sim", indivLabel: "Quarto individual (2q / 2 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: true,
         obs: "Apartamento 02 quartos. O segundo centro de saúde é rural, com transporte da prefeitura."
       },
       {
         name: "Boa Esperança", vagas: 6, tipo: "Kitnets duplas", status: "disponivel",
-        lat: -21.0900, lng: -45.5600, wifi: "Não informado", ceae: false,
+        lat: -21.0900, lng: -45.5600, roadBH: 280, wifi: "Não informado", ceae: false,
+        quartos: null, indiv: "nao", indivLabel: "Dividido (kitnets duplas)",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "Kitnets duplas (6 vagas / 3 duplas). Os Centros de Saúde são mais distantes; NÃO há transporte disponibilizado pela prefeitura até as UBSs."
       },
       {
         name: "Bom Despacho", vagas: 3, tipo: "Apartamento", status: "disponivel",
-        lat: -19.7400, lng: -45.2500, wifi: "Etiqueta atrás do modem", ceae: true,
+        lat: -19.7400, lng: -45.2500, roadBH: 161, wifi: "Etiqueta atrás do modem", ceae: true,
+        quartos: 3, indiv: "condicional", indivLabel: "Individual* (3q, s/ UFSJ recente)",
         compartilhada: "Alunos da UFSJ (sem alunos recentes)", ubsDistante: false, transportePref: false,
         obs: "03 quartos, sala, cozinha, banheiro social e área de serviço. Compartilhado com alunos da UFSJ (nos últimos semestres não tem havido alunos da UFSJ)."
       },
       {
         name: "Campo Belo", vagas: 4, tipo: "Apartamento", status: "disponivel",
-        lat: -20.8932, lng: -45.2699, wifi: "feluma 2024", ceae: false,
+        lat: -20.8932, lng: -45.2699, roadBH: 220, wifi: "feluma 2024", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 4 vagas)",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e área de serviço. Os Centros de Saúde são distantes."
       },
       {
         name: "Candeias", vagas: 3, tipo: "Apartamento", status: "disponivel",
-        lat: -20.7700, lng: -45.2700, wifi: "prefeitura123", ceae: false,
+        lat: -20.7700, lng: -45.2700, roadBH: 222, wifi: "prefeitura123", ceae: false,
+        quartos: 3, indiv: "sim", indivLabel: "Quarto individual (3q / 3 vagas)",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e área de serviço. Os Centros de Saúde são distantes."
       },
       {
         name: "Carmópolis de Minas", vagas: 4, tipo: "Apartamento", status: "disponivel",
-        lat: -20.5400, lng: -44.6339, wifi: "Apto301440", ceae: false,
+        lat: -20.5400, lng: -44.6339, roadBH: 122, wifi: "Apto301440", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 4 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: true,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e área de serviço. Transporte liberado pela prefeitura para as áreas rurais."
       },
       {
         name: "Corinto", vagas: 4, tipo: "Casa", status: "disponivel",
-        lat: -18.3647, lng: -44.4521, wifi: "Etiqueta atrás do modem", ceae: false,
+        lat: -18.3647, lng: -44.4521, roadBH: 212, wifi: "Etiqueta atrás do modem", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 4 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e área de serviço."
       },
       {
         name: "Cristais", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -20.8758, lng: -45.5189, wifi: "ruralcristais", ceae: false,
+        lat: -20.8758, lng: -45.5189, roadBH: 252, wifi: "ruralcristais", ceae: false,
+        quartos: 2, indiv: "nao", indivLabel: "Dividido (2q + Psico FCMMG)",
         compartilhada: "Alunos de Psicologia da FCMMG", ubsDistante: true, transportePref: false,
         obs: "02 quartos, 01 banheiro, sala, cozinha e quintal. NÃO há transporte liberado pela prefeitura até as UBSs; um dos Centros de Saúde é distante. Compartilhada com Psicologia FCMMG."
       },
       {
         name: "Dores do Indaiá", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -19.4628, lng: -45.6019, wifi: "acpmf10!", ceae: true,
+        lat: -19.4628, lng: -45.6019, roadBH: 232, wifi: "acpmf10!", ceae: true,
+        quartos: 3, indiv: "sim", indivLabel: "Quarto individual (3q / 2 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e área de serviço."
       },
       {
         name: "Fortuna de Minas", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -19.5608, lng: -44.4469, wifi: "Etiqueta atrás do modem", ceae: false,
+        lat: -19.5608, lng: -44.4469, roadBH: 95, wifi: "Etiqueta atrás do modem", ceae: false,
+        quartos: 2, indiv: "nao", indivLabel: "Dividido (2q + Odonto UFVJM)",
         compartilhada: "Alunos de Odontologia UFVJM", ubsDistante: false, transportePref: false,
         obs: "02 quartos, 01 banheiro, sala, cozinha e varanda para 2 carros. Compartilhada com Odonto UFVJM (Diamantina). PSF urbano próximo da residência."
       },
       {
         name: "Igaratinga", vagas: 4, tipo: "Casa (sobre loja)", status: "disponivel",
-        lat: -19.9550, lng: -44.7089, wifi: "Marcelo 123", ceae: false,
+        lat: -19.9550, lng: -44.7089, roadBH: 98, wifi: "Marcelo 123", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 4 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e quintal."
       },
       {
         name: "Itambé do Mato Dentro", vagas: 2, tipo: "Apartamento", status: "disponivel",
-        lat: -19.4139, lng: -43.3208, wifi: "Etiqueta atrás do modem", ceae: false,
+        lat: -19.4139, lng: -43.3208, roadBH: 115, wifi: "Etiqueta atrás do modem", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q p/ 4 pessoas)",
         compartilhada: "1 aluno e 1 aluna de Fisioterapia FCMMG", ubsDistante: false, transportePref: false,
         obs: "03 quartos (1 suíte), sala, cozinha, banheiro social e garagem para 2 carros. Compartilhada com um aluno e uma aluna de Fisioterapia da FCMMG."
       },
       {
         name: "Japaraíba", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -20.1442, lng: -45.5015, wifi: "Etiqueta atrás do modem", ceae: true,
+        lat: -20.1442, lng: -45.5015, roadBH: 222, wifi: "Etiqueta atrás do modem", ceae: true,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q p/ 4 pessoas)",
         compartilhada: "Dupla feminina de Psicologia FCMMG", ubsDistante: false, transportePref: false,
         obs: "Casa com 03 quartos e 01 banheiro. Moradia compartilhada com uma dupla feminina de Psicologia da FCMMG."
       },
       {
         name: "Lagoa da Prata", vagas: 6, tipo: "Apartamento", status: "disponivel",
-        lat: -20.0228, lng: -45.5439, wifi: "Etiqueta atrás do modem", ceae: true,
+        lat: -20.0228, lng: -45.5439, roadBH: 205, wifi: "Etiqueta atrás do modem", ceae: true,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 6 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "1 vaga de garagem; 3 quartos (1 suíte); 4 banheiros (2 sociais); sala e cozinha."
       },
       {
         name: "Luz", vagas: 4, tipo: "Apartamento", status: "disponivel",
-        lat: -19.8014, lng: -45.6856, wifi: "Não informado", ceae: true,
+        lat: -19.8014, lng: -45.6856, roadBH: 202, wifi: "Não informado", ceae: true,
+        quartos: 4, indiv: "sim", indivLabel: "Quarto individual (4q / 4 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "4 quartos (1 suíte) e 1 banheiro social."
       },
       {
         name: "Martinho Campos", vagas: 2, tipo: "Apartamento", status: "disponivel",
-        lat: -19.3319, lng: -45.2369, wifi: "internatorural", ceae: true,
+        lat: -19.3319, lng: -45.2369, roadBH: 180, wifi: "internatorural", ceae: true,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q p/ 4 pessoas)",
         compartilhada: "Dupla de Medicina UFMG", ubsDistante: false, transportePref: false,
         obs: "03 quartos, sala, cozinha, 02 banheiros. Moradia compartilhada com uma dupla de Medicina da UFMG."
       },
       {
         name: "Nepomuceno", vagas: 5, tipo: "Apartamento", status: "disponivel",
-        lat: -21.2358, lng: -45.2358, wifi: "InternatoR@2023", ceae: false,
+        lat: -21.2358, lng: -45.2358, roadBH: 240, wifi: "InternatoR@2023", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 5 vagas)",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "Apartamento médio com 3 quartos e 2 banheiros (1 suíte). Os Centros de Saúde são distantes."
       },
       {
         name: "Papagaios", vagas: 4, tipo: "Bolsa Hotel (R$ 2.000/mês)", status: "disponivel",
-        lat: -19.4489, lng: -44.7478, wifi: "Não informado", ceae: false,
+        lat: -19.4489, lng: -44.7478, roadBH: 138, wifi: "Não informado", ceae: false,
+        quartos: null, indiv: "condicional", indivLabel: "Hotel* (bolsa R$ 2 mil/aluno)",
         compartilhada: "", ubsDistante: false, transportePref: false, bolsa: true,
         obs: "Bolsa mensal de R$ 2.000,00 por aluno para custear hospedagem em Hotel. Documentos no 1º dia na prefeitura: cópias de Título de eleitor, quitação/votação, RG com CPF, foto 3x4 e comprovante de residência."
       },
       {
         name: "Paraopeba", vagas: 4, tipo: "Apartamento", status: "disponivel",
-        lat: -19.2817, lng: -44.4090, wifi: "Não informado", ceae: false,
+        lat: -19.2817, lng: -44.4090, roadBH: 99, wifi: "Não informado", ceae: false,
+        quartos: null, indiv: "desconhecido", indivLabel: "Quartos não informados",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "2 centros de saúde próximos da residência e 1 mais distante."
       },
       {
         name: "Passa Tempo", vagas: 3, tipo: "Apartamento", status: "disponivel",
-        lat: -20.6490, lng: -44.5013, wifi: "Não informado", ceae: false,
+        lat: -20.6490, lng: -44.5013, roadBH: 145, wifi: "Não informado", ceae: false,
+        quartos: null, indiv: "desconhecido", indivLabel: "Quartos não informados",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "Dois Centros de Saúde são distantes."
       },
       {
         name: "Perdigão", vagas: 2, tipo: "Apartamento", status: "disponivel",
-        lat: -19.9531, lng: -45.0783, wifi: "pmper@internato", ceae: true,
+        lat: -19.9531, lng: -45.0783, roadBH: 140, wifi: "pmper@internato", ceae: true,
+        quartos: null, indiv: "desconhecido", indivLabel: "Quartos ñ inf. (comp. Enferm.)",
         compartilhada: "Dupla feminina de Enfermagem FCMMG", ubsDistante: false, transportePref: false,
         obs: "Apartamento compartilhado com uma dupla feminina de Enfermagem da FCMMG."
       },
       {
         name: "Sabinópolis", vagas: 2, tipo: "Casa", status: "disponivel",
-        lat: -18.6634, lng: -43.0811, wifi: "Não informado", ceae: false,
+        lat: -18.6634, lng: -43.0811, roadBH: 257, wifi: "Não informado", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q + alunos UFVJM)",
         compartilhada: "Alunos da UFVJM (Diamantina)", ubsDistante: false, transportePref: false,
         obs: "3 quartos (1 suíte) e 2 banheiros. Centro de Saúde próximo da residência. Compartilhada com alunos da UFVJM."
       },
       {
         name: "Santa Maria de Itabira", vagas: 4, tipo: "Apartamento", status: "disponivel",
-        lat: -19.4503, lng: -43.1001, wifi: "Não informado", ceae: false,
+        lat: -19.4503, lng: -43.1001, roadBH: 136, wifi: "Não informado", ceae: false,
+        quartos: 2, indiv: "nao", indivLabel: "Dividido (2q / 4 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Apartamento com 2 quartos e 1 banheiro. Dois centros de saúde próximos da residência e outro um pouco mais distante."
       },
       {
         name: "Santo Antônio do Monte", vagas: 2, tipo: "Apartamento", status: "disponivel",
-        lat: -20.0870, lng: -45.2940, wifi: "Não informado", ceae: true,
+        lat: -20.0870, lng: -45.2940, roadBH: 174, wifi: "Não informado", ceae: true,
+        quartos: null, indiv: "desconhecido", indivLabel: "Quartos ñ inf. (comp. 2 alunos)",
         compartilhada: "2 alunos de outra faculdade", ubsDistante: false, transportePref: false,
         obs: "Moradia compartilhada com 2 alunos de outra faculdade. Cidade sede da visita técnica ao CEAE."
       },
       {
         name: "São Francisco de Paula", vagas: 3, tipo: "Apartamento", status: "disponivel",
-        lat: -20.7100, lng: -44.9850, wifi: "Não informado", ceae: false,
+        lat: -20.7100, lng: -44.9850, roadBH: 176, wifi: "Não informado", ceae: false,
+        quartos: null, indiv: "desconhecido", indivLabel: "Quartos não informados",
         compartilhada: "", ubsDistante: true, transportePref: false,
         obs: "Os Centros de Saúde são um pouco distantes."
       },
       {
         name: "Tiradentes", vagas: 6, tipo: "Casa", status: "disponivel",
-        lat: -21.1100, lng: -44.1770, wifi: "Não informado", ceae: false,
+        lat: -21.1100, lng: -44.1770, roadBH: 187, wifi: "Não informado", ceae: false,
+        quartos: 3, indiv: "nao", indivLabel: "Dividido (3q / 6 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Casa com 03 quartos (2 com ar-condicionado), 2 banheiros e garagem para 2 carros."
       },
@@ -674,35 +781,163 @@
       // MUNICÍPIOS COM ALUNOS JÁ DEFINIDOS (5 localidades, 28 vagas)
       {
         name: "Belo Horizonte", vagas: 11, tipo: "N/A", status: "definido", isBH: true,
-        lat: -19.9280, lng: -43.9420, wifi: "-", ceae: false,
+        lat: -19.9280, lng: -43.9420, roadBH: 0, wifi: "-", ceae: false,
+        quartos: null, indiv: "desconhecido", indivLabel: "Campos em BH",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Alunos já definidos. Os campos serão divulgados em breve e a distribuição será feita em conjunto com os professores."
       },
       {
         name: "Divinópolis", vagas: 3, tipo: "Apartamento", status: "definido",
-        lat: -20.1390, lng: -44.8880, wifi: "C40D96B0E208", ceae: true,
+        lat: -20.1390, lng: -44.8880, roadBH: 122, wifi: "C40D96B0E208", ceae: true,
+        quartos: 3, indiv: "sim", indivLabel: "Quarto individual (3q / 3 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Alunos já definidos. Apartamento com 03 quartos."
       },
       {
         name: "Ipoema (Itabira)", vagas: 2, tipo: "Casa", status: "definido",
-        lat: -19.6214, lng: -43.4352, wifi: "Etiqueta atrás do modem", ceae: false,
+        lat: -19.6214, lng: -43.4352, roadBH: 84, wifi: "Etiqueta atrás do modem", ceae: false,
+        quartos: 3, indiv: "sim", indivLabel: "Quarto individual (3q / 2 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Alunos já definidos. Casa com 03 quartos e 01 banheiro (distrito de Itabira)."
       },
       {
         name: "Itabira", vagas: 10, tipo: "2 Apartamentos", status: "definido",
-        lat: -19.6180, lng: -43.2260, wifi: "Feluma2025#", ceae: false,
+        lat: -19.6180, lng: -43.2260, roadBH: 103, wifi: "Feluma2025#", ceae: false,
+        quartos: 6, indiv: "nao", indivLabel: "Dividido (6q totais / 10 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Alunos já definidos. Dois apartamentos listados: (1) 2 quartos + 1 suíte, 1 banheiro; (2) 2 quartos + 1 suíte, 1 banheiro e 1 garagem."
       },
       {
         name: "Senhora do Carmo (Itabira)", vagas: 2, tipo: "Casa", status: "definido",
-        lat: -19.5128, lng: -43.3725, wifi: "Intcarmo", ceae: false,
+        lat: -19.5128, lng: -43.3725, roadBH: 117, wifi: "Intcarmo", ceae: false,
+        quartos: 4, indiv: "sim", indivLabel: "Quarto individual (4q / 2 vagas)",
         compartilhada: "", ubsDistante: false, transportePref: false,
         obs: "Alunos já definidos. Casa com 01 suíte e 03 quartos (distrito de Itabira)."
       }
     ];
+
+    const CITY_MAP = Object.fromEntries(CITIES.map(c => [c.name, c]));
+
+    // Malha rodoviária principal de MG ligando os 33 locais (km reais aproximados de estrada)
+    const ROAD_EDGES = [
+      ["Belo Horizonte", "Paraopeba", 99],
+      ["Paraopeba", "Corinto", 113],
+      ["Belo Horizonte", "Fortuna de Minas", 95],
+      ["Paraopeba", "Fortuna de Minas", 38],
+      ["Belo Horizonte", "Papagaios", 138],
+      ["Paraopeba", "Papagaios", 46],
+      ["Fortuna de Minas", "Papagaios", 44],
+      ["Papagaios", "Martinho Campos", 75],
+      ["Belo Horizonte", "Martinho Campos", 180],
+      ["Belo Horizonte", "Igaratinga", 98],
+      ["Igaratinga", "Papagaios", 72],
+      ["Igaratinga", "Divinópolis", 38],
+      ["Belo Horizonte", "Divinópolis", 122],
+      ["Igaratinga", "Perdigão", 45],
+      ["Divinópolis", "Perdigão", 32],
+      ["Perdigão", "Araújos", 15],
+      ["Divinópolis", "Araújos", 38],
+      ["Araújos", "Bom Despacho", 27],
+      ["Igaratinga", "Bom Despacho", 64],
+      ["Bom Despacho", "Martinho Campos", 53],
+      ["Bom Despacho", "Dores do Indaiá", 62],
+      ["Dores do Indaiá", "Martinho Campos", 45],
+      ["Bom Despacho", "Luz", 50],
+      ["Luz", "Dores do Indaiá", 55],
+      ["Araújos", "Santo Antônio do Monte", 24],
+      ["Divinópolis", "Santo Antônio do Monte", 48],
+      ["Santo Antônio do Monte", "Lagoa da Prata", 32],
+      ["Santo Antônio do Monte", "Japaraíba", 26],
+      ["Lagoa da Prata", "Japaraíba", 17],
+      ["Lagoa da Prata", "Luz", 32],
+      ["Luz", "Bambuí", 56],
+      ["Lagoa da Prata", "Bambuí", 56],
+      ["Belo Horizonte", "Carmópolis de Minas", 122],
+      ["Divinópolis", "Carmópolis de Minas", 55],
+      ["Carmópolis de Minas", "Passa Tempo", 26],
+      ["Carmópolis de Minas", "São Francisco de Paula", 50],
+      ["Divinópolis", "São Francisco de Paula", 75],
+      ["Passa Tempo", "São Francisco de Paula", 56],
+      ["São Francisco de Paula", "Candeias", 35],
+      ["Carmópolis de Minas", "Candeias", 100],
+      ["Candeias", "Campo Belo", 16],
+      ["Santo Antônio do Monte", "Campo Belo", 98],
+      ["Campo Belo", "Cristais", 34],
+      ["Campo Belo", "Boa Esperança", 52],
+      ["Cristais", "Boa Esperança", 40],
+      ["Campo Belo", "Nepomuceno", 48],
+      ["Carmópolis de Minas", "Nepomuceno", 118],
+      ["Boa Esperança", "Nepomuceno", 45],
+      ["Belo Horizonte", "Belo Vale", 74],
+      ["Belo Vale", "Carmópolis de Minas", 76],
+      ["Belo Vale", "Passa Tempo", 65],
+      ["Belo Vale", "Tiradentes", 115],
+      ["Passa Tempo", "Tiradentes", 92],
+      ["Nepomuceno", "Tiradentes", 128],
+      ["Belo Horizonte", "Ipoema (Itabira)", 84],
+      ["Belo Horizonte", "Itabira", 103],
+      ["Ipoema (Itabira)", "Itabira", 28],
+      ["Ipoema (Itabira)", "Senhora do Carmo (Itabira)", 22],
+      ["Itabira", "Senhora do Carmo (Itabira)", 19],
+      ["Senhora do Carmo (Itabira)", "Itambé do Mato Dentro", 18],
+      ["Ipoema (Itabira)", "Itambé do Mato Dentro", 35],
+      ["Itabira", "Santa Maria de Itabira", 33],
+      ["Santa Maria de Itabira", "Sabinópolis", 121],
+      ["Itambé do Mato Dentro", "Paraopeba", 135]
+    ];
+
+    const ADJ = {};
+    CITIES.forEach(c => { ADJ[c.name] = []; });
+    ROAD_EDGES.forEach(([u, v, w]) => {
+      if (ADJ[u] && ADJ[v]) {
+        ADJ[u].push([v, w]);
+        ADJ[v].push([u, w]);
+      }
+    });
+
+    function computeRoadDistancesFrom(originName) {
+      const dist = {};
+      const prev = {};
+      const unvisited = new Set(CITIES.map(c => c.name));
+      CITIES.forEach(c => { dist[c.name] = Infinity; });
+      dist[originName] = 0;
+
+      while (unvisited.size > 0) {
+        let u = null;
+        let best = Infinity;
+        for (const n of unvisited) {
+          if (dist[n] < best) { best = dist[n]; u = n; }
+        }
+        if (u === null || best === Infinity) break;
+        unvisited.delete(u);
+        for (const [v, w] of ADJ[u]) {
+          if (dist[u] + w < dist[v]) {
+            dist[v] = dist[u] + w;
+            prev[v] = u;
+          }
+        }
+      }
+      if (originName === "Belo Horizonte") {
+        CITIES.forEach(c => { dist[c.name] = c.roadBH; });
+      }
+      return { dist, prev };
+    }
+
+    function getRoadPath(originName, destName) {
+      const { dist, prev } = computeRoadDistancesFrom(originName);
+      const path = [];
+      let cur = destName;
+      while (cur) {
+        path.unshift(cur);
+        if (cur === originName) break;
+        cur = prev[cur];
+      }
+      if (path[0] !== originName) return { km: null, path: [originName, destName] };
+      return { km: dist[destName], path };
+    }
+
+    let currentOrigin = "Belo Horizonte";
+    let roadDistFromOrigin = computeRoadDistancesFrom(currentOrigin).dist;
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -796,6 +1031,117 @@
     });
 
     const markerByCity = {};
+    const routeLayer = L.layerGroup().addTo(map);
+
+    function getSortOriginName() {
+      const useOrigin = document.getElementById("chkSortFromOrigin").checked;
+      return useOrigin ? (document.getElementById("originSelect").value || "Belo Horizonte") : "Belo Horizonte";
+    }
+
+    function getRoadDistToRef(city) {
+      const origin = getSortOriginName();
+      if (origin === "Belo Horizonte") return city.roadBH;
+      const d = roadDistFromOrigin[city.name];
+      return Number.isFinite(d) ? Math.round(d) : city.roadBH;
+    }
+
+    function formatMinutes(mins) {
+      const h = Math.floor(mins / 60);
+      const m = Math.round(mins % 60);
+      return h > 0 ? `${h}h ${String(m).padStart(2, "0")}min` : `${m} min`;
+    }
+
+    function populateCitySelects() {
+      const sorted = [...CITIES].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      const origEl = document.getElementById("originSelect");
+      const destEl = document.getElementById("destSelect");
+      origEl.innerHTML = "";
+      destEl.innerHTML = `<option value="">Destino (escolher)...</option>`;
+      sorted.forEach(c => {
+        const o1 = document.createElement("option");
+        o1.value = c.name;
+        o1.textContent = `De: ${c.name}`;
+        origEl.appendChild(o1);
+
+        const o2 = document.createElement("option");
+        o2.value = c.name;
+        o2.textContent = `Para: ${c.name}`;
+        destEl.appendChild(o2);
+      });
+      origEl.value = "Belo Horizonte";
+    }
+
+    async function updateRoute() {
+      routeLayer.clearLayers();
+      const originName = document.getElementById("originSelect").value;
+      const destName = document.getElementById("destSelect").value;
+      const resEl = document.getElementById("roadResult");
+
+      if (!originName || !destName || originName === destName) {
+        resEl.innerHTML = `<span>Selecione origem e destino diferentes para traçar a rota por estrada.</span>`;
+        return;
+      }
+
+      const o = CITY_MAP[originName];
+      const d = CITY_MAP[destName];
+      const gmaps = `https://www.google.com/maps/dir/${encodeURIComponent(originName.replace(" (Itabira)", "") + ", MG")}/${encodeURIComponent(destName.replace(" (Itabira)", "") + ", MG")}`;
+
+      // Fallback instantâneo pela malha rodoviária MG (Dijkstra)
+      const fallback = getRoadPath(originName, destName);
+      const fallbackKm = originName === "Belo Horizonte" ? d.roadBH : (destName === "Belo Horizonte" ? o.roadBH : fallback.km);
+      const fallbackCoords = fallback.path.map(n => [CITY_MAP[n].lat, CITY_MAP[n].lng]);
+      const estMins = Math.round((fallbackKm / 68) * 60);
+
+      const drawFallback = () => {
+        routeLayer.clearLayers();
+        const line = L.polyline(fallbackCoords, { color: "#2563eb", weight: 4, dashArray: "7, 6", opacity: 0.85 }).addTo(routeLayer);
+        map.fitBounds(line.getBounds(), { padding: [36, 36] });
+        resEl.innerHTML = `
+          <span><strong>🛣️ ~${fallbackKm} km</strong> (~${formatMinutes(estMins)}) <span style="color:#64748b">(malha MG)</span></span>
+          <a href="${gmaps}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;text-decoration:none;">Google Maps ↗</a>
+        `;
+      };
+
+      drawFallback();
+
+      // Tenta rota exata OSRM (quando disponível via HTTPS/CORS)
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const url = `https://router.project-osrm.org/route/v1/driving/${o.lng},${o.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`;
+        const resp = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.code === "Ok" && data.routes && data.routes[0]) {
+          const r = data.routes[0];
+          const km = Math.round(r.distance / 1000);
+          const mins = Math.round(r.duration / 60);
+          const latlngs = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          routeLayer.clearLayers();
+          const line = L.polyline(latlngs, { color: "#1d4ed8", weight: 4.5, opacity: 0.9 }).addTo(routeLayer);
+          map.fitBounds(line.getBounds(), { padding: [36, 36] });
+          resEl.innerHTML = `
+            <span><strong>🛣️ ${km} km</strong> (${formatMinutes(mins)} de carro)</span>
+            <a href="${gmaps}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;text-decoration:none;">Google Maps ↗</a>
+          `;
+        }
+      } catch (err) {
+        // Mantém rota da malha rodoviária MG já desenhada
+      }
+    }
+
+    function setRoutePoint(role, cityName) {
+      if (role === "origin") {
+        document.getElementById("originSelect").value = cityName;
+        currentOrigin = cityName;
+        roadDistFromOrigin = computeRoadDistancesFrom(currentOrigin).dist;
+        applyFilters();
+      } else {
+        document.getElementById("destSelect").value = cityName;
+      }
+      updateRoute();
+    }
 
     function renderFilterChips() {
       const container = document.getElementById("sizeFilters");
@@ -819,6 +1165,7 @@
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
       const showDef = document.getElementById("chkDefined").checked;
+      const onlyIndiv = document.getElementById("chkIndiv").checked;
       const onlyCar = document.getElementById("chkCar").checked;
       const onlyShared = document.getElementById("chkShared").checked;
       const onlyCeae = document.getElementById("chkCeae").checked;
@@ -826,35 +1173,46 @@
       let list = CITIES.filter(c => {
         if (!activeCats.has(c.category)) return false;
         if (!showDef && c.status === "definido" && !c.isBH) return false;
+        if (onlyIndiv && c.indiv !== "sim" && c.indiv !== "condicional") return false;
         if (onlyCar && !c.ubsDistante) return false;
         if (onlyShared && !c.compartilhada) return false;
         if (onlyCeae && !c.ceae) return false;
         if (q) {
-          const hay = `${c.name} ${c.tipo} ${c.obs} ${c.compartilhada} ${notes[c.name] || ""}`.toLowerCase();
+          const hay = `${c.name} ${c.tipo} ${c.obs} ${c.compartilhada} ${c.indivLabel} ${notes[c.name] || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       list.sort((a, b) => {
+        const da = getRoadDistToRef(a);
+        const db = getRoadDistToRef(b);
         if (sort === "alpha") return a.name.localeCompare(b.name, "pt-BR");
-        if (sort === "vagasDesc") return b.vagas - a.vagas || a.distBH - b.distBH;
-        if (sort === "vagasAsc") return a.vagas - b.vagas || a.distBH - b.distBH;
-        return a.distBH - b.distBH;
+        if (sort === "vagasDesc") return b.vagas - a.vagas || da - db;
+        if (sort === "vagasAsc") return a.vagas - b.vagas || da - db;
+        if (sort === "distDesc") return db - da;
+        return da - db;
       });
       return list;
     }
 
     function buildPopupHTML(c) {
       const cat = CAT_MAP[c.category];
-      const gmapsUrl = `https://www.google.com/maps/dir/Belo+Horizonte,+MG/${encodeURIComponent(c.name + ", MG")}`;
+      const refName = getSortOriginName();
+      const refDist = getRoadDistToRef(c);
+      const gmapsUrl = `https://www.google.com/maps/dir/${encodeURIComponent(refName.replace(" (Itabira)", "") + ", MG")}/${encodeURIComponent(c.name.replace(" (Itabira)", "") + ", MG")}`;
       const badges = [
         c.status === "definido" ? `<span class="tag locked">Já definido</span>` : `<span class="tag good">Disponível</span>`,
+        c.indiv === "sim" ? `<span class="tag good">🛏️ ${c.indivLabel}</span>` : (c.indiv === "condicional" ? `<span class="tag info">🛏️ ${c.indivLabel}</span>` : `<span class="tag">🛏️ ${c.indivLabel}</span>`),
         c.ceae ? `<span class="tag purple">CEAE Samonte</span>` : "",
         c.ubsDistante ? `<span class="tag warn">UBS distante / sem transp.</span>` : "",
         c.transportePref ? `<span class="tag info">Transp. rural prefeitura</span>` : "",
         c.bolsa ? `<span class="tag info">Bolsa R$ 2.000/mês (Hotel)</span>` : ""
       ].filter(Boolean).join(" ");
+
+      const distText = c.name === refName
+        ? "Origem selecionada (0 km)"
+        : `~${refDist} km de ${refName === "Belo Horizonte" ? "BH" : refName} (estrada)`;
 
       return `
         <div>
@@ -863,18 +1221,23 @@
             <span class="vagas-badge ${cat.text !== '#ffffff' ? 'yellow' : ''}" style="background:${cat.color}">${c.vagas} vagas</span>
           </div>
           <div class="meta-tags">${badges}</div>
-          <div class="popup-row"><strong>Moradia:</strong> ${c.tipo} · <strong>Distância (linha reta):</strong> ${c.isBH ? "Capital (0 km)" : "~" + c.distBH + " km de BH"}</div>
+          <div class="popup-row"><strong>Moradia:</strong> ${c.tipo} · <strong>🛣️ Distância:</strong> ${distText}</div>
           ${c.compartilhada ? `<div class="popup-row"><strong>Compartilhada com:</strong> ${c.compartilhada}</div>` : ""}
           <div class="popup-row">${c.obs}</div>
           <div class="popup-row"><strong>Wi-Fi:</strong> <code>${c.wifi}</code></div>
           ${notes[c.name] ? `<div class="popup-row"><strong>Grupo anotado:</strong> ${notes[c.name]}</div>` : ""}
-          <a class="popup-link" href="${gmapsUrl}" target="_blank" rel="noopener">🧭 Ver rota de carro no Google Maps →</a>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn-mini" onclick="setRoutePoint('origin', '${c.name.replace(/'/g, "\\'")}')">📍 Partir daqui</button>
+            <button class="btn-mini" onclick="setRoutePoint('dest', '${c.name.replace(/'/g, "\\'")}')">🏁 Medir até aqui</button>
+            <a class="popup-link" style="margin-top:2px" href="${gmapsUrl}" target="_blank" rel="noopener">🧭 Google Maps →</a>
+          </div>
         </div>
       `;
     }
 
     function renderMap(filtered) {
       markersLayer.clearLayers();
+      const refName = getSortOriginName();
       filtered.forEach(c => {
         const cat = CAT_MAP[c.category];
         const size = c.isBH ? 34 : (c.vagas >= 6 ? 30 : 26);
@@ -890,6 +1253,8 @@
           zIndexOffset: c.isBH ? 900 : (c.vagas * 20)
         });
         marker.bindPopup(buildPopupHTML(c));
+        const dRef = getRoadDistToRef(c);
+        const labelRef = refName === "Belo Horizonte" ? "BH" : refName;
         if (showLabels) {
           marker.bindTooltip(`${c.name} (${c.vagas})`, {
             permanent: true,
@@ -898,7 +1263,7 @@
             className: "city-label-tooltip"
           });
         } else {
-          marker.bindTooltip(`${c.name} — ${c.vagas} vagas (~${c.distBH} km)`, {
+          marker.bindTooltip(`${c.name} — ${c.vagas} vagas (🛣️ ~${dRef} km de ${labelRef})`, {
             direction: "top",
             offset: [0, -size / 2]
           });
@@ -926,16 +1291,23 @@
       const totalVagas = filtered.reduce((acc, c) => acc + c.vagas, 0);
       document.getElementById("summaryPill").textContent = `${filtered.length} locais · ${totalVagas} vagas`;
 
+      const refName = getSortOriginName();
+      const shortRef = refName === "Belo Horizonte" ? "BH" : refName.replace(" (Itabira)", "");
+
       filtered.forEach(c => {
         const cat = CAT_MAP[c.category];
         const card = document.createElement("div");
         card.className = "city-card" + (selectedCity === c.name ? " selected" : "");
         card.dataset.city = c.name;
 
+        const dRef = getRoadDistToRef(c);
         const tags = [];
         if (c.status === "definido") tags.push(`<span class="tag locked">Já definido</span>`);
         tags.push(`<span class="tag">${c.tipo}</span>`);
-        if (!c.isBH) tags.push(`<span class="tag">~${c.distBH} km de BH</span>`);
+        if (c.name !== refName) tags.push(`<span class="tag">🛣️ ~${dRef} km de ${shortRef}</span>`);
+        if (c.indiv === "sim") tags.push(`<span class="tag good">🛏️ ${c.indivLabel}</span>`);
+        else if (c.indiv === "condicional") tags.push(`<span class="tag info">🛏️ ${c.indivLabel}</span>`);
+        else tags.push(`<span class="tag">🛏️ ${c.indivLabel}</span>`);
         if (c.ubsDistante) tags.push(`<span class="tag warn">🚗 UBS distante</span>`);
         if (c.transportePref) tags.push(`<span class="tag info">🚌 Transp. rural</span>`);
         if (c.compartilhada) tags.push(`<span class="tag info">👥 ${c.compartilhada}</span>`);
@@ -986,6 +1358,7 @@
 
     [
       ["chkDefined", "pillDefined"],
+      ["chkIndiv", "pillIndiv"],
       ["chkCar", "pillCar"],
       ["chkShared", "pillShared"],
       ["chkCeae", "pillCeae"]
@@ -996,6 +1369,36 @@
         pill.classList.toggle("on", chk.checked);
         applyFilters();
       });
+    });
+
+    document.getElementById("originSelect").addEventListener("change", (e) => {
+      currentOrigin = e.target.value;
+      roadDistFromOrigin = computeRoadDistancesFrom(currentOrigin).dist;
+      applyFilters();
+      updateRoute();
+    });
+
+    document.getElementById("destSelect").addEventListener("change", updateRoute);
+
+    document.getElementById("chkSortFromOrigin").addEventListener("change", applyFilters);
+
+    document.getElementById("btnSwapCities").addEventListener("click", () => {
+      const oEl = document.getElementById("originSelect");
+      const dEl = document.getElementById("destSelect");
+      if (!dEl.value) return;
+      const tmp = oEl.value;
+      oEl.value = dEl.value;
+      dEl.value = tmp;
+      currentOrigin = oEl.value;
+      roadDistFromOrigin = computeRoadDistancesFrom(currentOrigin).dist;
+      applyFilters();
+      updateRoute();
+    });
+
+    document.getElementById("btnClearRoute").addEventListener("click", () => {
+      document.getElementById("destSelect").value = "";
+      routeLayer.clearLayers();
+      document.getElementById("roadResult").innerHTML = `<span>Selecione 2 cidades para traçar a rota por estrada.</span>`;
     });
 
     document.getElementById("btnRadii").addEventListener("click", () => {
@@ -1019,7 +1422,7 @@
         lines.push(`\n*${v} vagas (${group.length} cidades):*`);
         group.forEach(c => {
           const n = notes[c.name] ? ` -> ${notes[c.name]}` : " -> [em aberto]";
-          lines.push(`- ${c.name} (~${c.distBH} km)${n}`);
+          lines.push(`- ${c.name} (~${c.roadBH} km estrada)${n}`);
         });
       });
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
@@ -1030,6 +1433,7 @@
       });
     });
 
+    populateCitySelects();
     renderFilterChips();
     applyFilters();
   </script>
