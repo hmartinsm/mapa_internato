@@ -479,40 +479,203 @@
     }
     .btn-mini:hover { background: #e2e8f0; }
 
-    .mobile-toggle {
+    .mobile-only {
       display: none;
     }
 
+    .drawer-header {
+      display: none;
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    .mobile-fab {
+      display: none;
+    }
+
+    .route-map-banner {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 820;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .route-map-banner.visible {
+      display: flex;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+
+    .compare-col {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      min-width: 0;
+    }
+
+    .compare-col strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
     @media (max-width: 820px) {
-      .layout { flex-direction: column-reverse; }
-      aside {
-        width: 100%;
-        height: 46vh;
-        border-right: none;
-        border-top: 1px solid var(--border);
+      header {
+        padding: 8px 10px;
+        gap: 6px;
+        flex-wrap: nowrap;
       }
-      #map-container { height: 54vh; }
-      .floating-legend { display: none; }
-      .mobile-toggle { display: inline-flex; }
+      .title-group {
+        min-width: 0;
+        flex: 1;
+      }
+      .title-group h1 {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .title-group p {
+        display: none;
+      }
+      .stats-bar {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .stats-bar .btn {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .btn-text-desktop {
+        display: none;
+      }
+      .stat-pill {
+        padding: 4px 7px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .mobile-only {
+        display: inline-flex;
+      }
+      .layout {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      #map-container {
+        width: 100%;
+        height: 100%;
+      }
+      aside {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(92vw, 390px);
+        height: 100%;
+        z-index: 2000;
+        border-right: 1px solid var(--border);
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.25);
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      aside.open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        background: #0f172a;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .drawer-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1900;
+      }
+      .mobile-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: absolute;
+        top: 12px;
+        left: 52px;
+        z-index: 820;
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 8px 13px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+        cursor: pointer;
+      }
+      .floating-legend {
+        display: none;
+      }
+      .route-map-banner {
+        bottom: 12px;
+      }
     }
   </style>
 </head>
 <body>
   <header>
+    <button class="btn mobile-only" id="btnMenuOpen" aria-label="Abrir menu">☰</button>
     <div class="title-group">
-      <h1>🗺️ Internato de Saúde Coletiva — Mapa de Cidades (2º Termo)</h1>
-      <p>Dados extraídos de <strong>Particularidades Moradias.xlsx</strong> · Clique nos pontos para ver moradia, transporte, Wi-Fi e distância de BH</p>
+      <h1>🗺️ Internato Coletiva — Mapa (2º Termo)</h1>
+      <p>Dados extraídos de <strong>Particularidades Moradias.xlsx</strong> · Clique nos pontos para ver moradia, transporte, Wi-Fi e distância rodoviária</p>
     </div>
     <div class="stats-bar">
-      <span class="stat-pill" id="summaryPill">33 locais · 122 vagas</span>
-      <button class="btn" id="btnRadii" title="Mostrar círculos de 100 km, 150 km e 200 km a partir de BH">⭕ Raios de BH</button>
-      <button class="btn" id="btnLabels" title="Mostrar ou ocultar nomes fixos no mapa">🏷️ Nomes no mapa</button>
-      <button class="btn primary" id="btnExport">📋 Copiar divisão p/ WhatsApp</button>
+      <span class="stat-pill" id="summaryPill">33 · 122v</span>
+      <button class="btn" id="btnRadii" title="Mostrar círculos de 100 km, 150 km e 200 km a partir de BH">⭕<span class="btn-text-desktop"> Raios de BH</span></button>
+      <button class="btn" id="btnLabels" title="Mostrar ou ocultar nomes fixos no mapa">🏷️<span class="btn-text-desktop"> Nomes no mapa</span></button>
+      <button class="btn primary" id="btnExport" title="Copiar divisão para WhatsApp">📋<span class="btn-text-desktop"> Copiar divisão p/ WhatsApp</span></button>
     </div>
   </header>
 
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
   <div class="layout">
-    <aside>
+    <aside id="sidebarDrawer">
+      <div class="drawer-header">
+        <span>☰ Filtros, Comparador e Lista</span>
+        <button class="btn-mini" id="btnMenuClose" style="background:#fff;color:#0f172a;">✕ Ver mapa</button>
+      </div>
       <div class="controls">
         <div class="search-row">
           <input type="text" id="searchInput" placeholder="Buscar cidade, moradia, curso..." />
@@ -559,6 +722,8 @@
 
     <div id="map-container">
       <div id="map"></div>
+      <button class="mobile-fab" id="btnFabOpen">☰ Comparar / Filtros</button>
+      <div class="route-map-banner" id="routeMapBanner"></div>
       <div class="floating-legend">
         <h4>Legenda por Vagas</h4>
         <div class="legend-item"><span class="legend-circle" style="background: var(--azul)"></span> Dupla (2 vagas) — 11 disp. + 2 def.</div>
@@ -971,17 +1136,22 @@
     let showLabels = false;
     let selectedCity = null;
 
-    // Mapa Leaflet (usa provedores compatíveis com abertura direta via file:// sem exigir API key ou Referer)
+    // Mapa Leaflet — Google Maps como fundo padrão
     const map = L.map("map", { zoomControl: true }).setView([-19.95, -44.65], 8);
-
-    const esriStreetLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Tiles &copy; Esri",
-      maxZoom: 18
-    }).addTo(map);
 
     const googleStreetLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
       attribution: "&copy; Google Maps",
       maxZoom: 19
+    }).addTo(map);
+
+    const googleHybridLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+      attribution: "&copy; Google Maps",
+      maxZoom: 19
+    });
+
+    const esriStreetLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 18
     });
 
     const esriTopoLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
@@ -1000,9 +1170,10 @@
     });
 
     L.control.layers({
-      "Mapa de Estradas (Esri)": esriStreetLayer,
       "Google Maps (Ruas)": googleStreetLayer,
-      "OpenStreetMap (via link HTTPS)": osmHttpsLayer,
+      "Google Satélite + Ruas": googleHybridLayer,
+      "OpenStreetMap (via HTTPS)": osmHttpsLayer,
+      "Mapa de Estradas (Esri)": esriStreetLayer,
       "Mapa Topográfico (Esri)": esriTopoLayer,
       "Satélite (Esri)": esriSatLayer
     }, null, { position: "topright" }).addTo(map);
@@ -1071,6 +1242,56 @@
       origEl.value = "Belo Horizonte";
     }
 
+    function openDrawer() {
+      document.getElementById("sidebarDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sidebarDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function buildCompareHTML(o, d) {
+      const col = (c) => `
+        <div class="compare-col">
+          <strong>${c.name}</strong>
+          <div>${c.vagas} vagas · ${c.tipo}</div>
+          <div>🛏️ ${c.indivLabel}</div>
+          <div>${c.ubsDistante ? "🚗 UBS distante" : "✅ UBS/transp. ok"} ${c.ceae ? "· 🏥 CEAE" : ""}</div>
+        </div>
+      `;
+      return `<div class="compare-grid">${col(o)}${col(d)}</div>`;
+    }
+
+    function hideMapRouteBanner() {
+      const b = document.getElementById("routeMapBanner");
+      b.classList.remove("visible");
+      b.innerHTML = "";
+    }
+
+    function showMapRouteBanner(o, d, km, mins, gmaps) {
+      const b = document.getElementById("routeMapBanner");
+      b.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🛣️ ${o.name} → ${d.name}: <strong>~${km} km</strong> (${formatMinutes(mins)})</div>
+          <div style="font-size:10.5px;color:#64748b;">${o.vagas}v (${o.indivLabel}) vs ${d.vagas}v (${d.indivLabel})</div>
+        </div>
+        <div style="display:flex;gap:5px;shrink:0;align-items:center;">
+          <a href="${gmaps}" target="_blank" rel="noopener" class="btn-mini" style="text-decoration:none;color:#2563eb;">Maps ↗</a>
+          <button class="btn-mini" onclick="clearRouteUI()">✕</button>
+        </div>
+      `;
+      b.classList.add("visible");
+    }
+
+    function clearRouteUI() {
+      document.getElementById("destSelect").value = "";
+      routeLayer.clearLayers();
+      hideMapRouteBanner();
+      document.getElementById("roadResult").innerHTML = `<span>Selecione 2 cidades para traçar a rota e comparar.</span>`;
+    }
+
     async function updateRoute() {
       routeLayer.clearLayers();
       const originName = document.getElementById("originSelect").value;
@@ -1078,13 +1299,15 @@
       const resEl = document.getElementById("roadResult");
 
       if (!originName || !destName || originName === destName) {
-        resEl.innerHTML = `<span>Selecione origem e destino diferentes para traçar a rota por estrada.</span>`;
+        hideMapRouteBanner();
+        resEl.innerHTML = `<span>Selecione 2 cidades para traçar a rota e comparar.</span>`;
         return;
       }
 
       const o = CITY_MAP[originName];
       const d = CITY_MAP[destName];
       const gmaps = `https://www.google.com/maps/dir/${encodeURIComponent(originName.replace(" (Itabira)", "") + ", MG")}/${encodeURIComponent(destName.replace(" (Itabira)", "") + ", MG")}`;
+      const compareHTML = buildCompareHTML(o, d);
 
       // Fallback instantâneo pela malha rodoviária MG (Dijkstra)
       const fallback = getRoadPath(originName, destName);
@@ -1099,7 +1322,9 @@
         resEl.innerHTML = `
           <span><strong>🛣️ ~${fallbackKm} km</strong> (~${formatMinutes(estMins)}) <span style="color:#64748b">(malha MG)</span></span>
           <a href="${gmaps}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;text-decoration:none;">Google Maps ↗</a>
+          ${compareHTML}
         `;
+        showMapRouteBanner(o, d, fallbackKm, estMins, gmaps);
       };
 
       drawFallback();
@@ -1124,7 +1349,9 @@
           resEl.innerHTML = `
             <span><strong>🛣️ ${km} km</strong> (${formatMinutes(mins)} de carro)</span>
             <a href="${gmaps}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;text-decoration:none;">Google Maps ↗</a>
+            ${compareHTML}
           `;
+          showMapRouteBanner(o, d, km, mins, gmaps);
         }
       } catch (err) {
         // Mantém rota da malha rodoviária MG já desenhada
@@ -1289,7 +1516,9 @@
       const listEl = document.getElementById("cityList");
       listEl.innerHTML = "";
       const totalVagas = filtered.reduce((acc, c) => acc + c.vagas, 0);
-      document.getElementById("summaryPill").textContent = `${filtered.length} locais · ${totalVagas} vagas`;
+      document.getElementById("summaryPill").innerHTML = window.innerWidth <= 820
+        ? `${filtered.length} · ${totalVagas}v`
+        : `${filtered.length} locais · ${totalVagas} vagas`;
 
       const refName = getSortOriginName();
       const shortRef = refName === "Belo Horizonte" ? "BH" : refName.replace(" (Itabira)", "");
@@ -1337,6 +1566,7 @@
         card.addEventListener("click", () => {
           selectedCity = c.name;
           highlightCard(c.name);
+          if (window.innerWidth <= 820) closeDrawer();
           map.setView([c.lat, c.lng], 10, { animate: true });
           if (markerByCity[c.name]) markerByCity[c.name].openPopup();
         });
@@ -1395,11 +1625,13 @@
       updateRoute();
     });
 
-    document.getElementById("btnClearRoute").addEventListener("click", () => {
-      document.getElementById("destSelect").value = "";
-      routeLayer.clearLayers();
-      document.getElementById("roadResult").innerHTML = `<span>Selecione 2 cidades para traçar a rota por estrada.</span>`;
-    });
+    document.getElementById("btnClearRoute").addEventListener("click", clearRouteUI);
+
+    document.getElementById("btnMenuOpen").addEventListener("click", openDrawer);
+    document.getElementById("btnFabOpen").addEventListener("click", openDrawer);
+    document.getElementById("btnMenuClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+    window.addEventListener("resize", () => map.invalidateSize());
 
     document.getElementById("btnRadii").addEventListener("click", () => {
       showRadii = !showRadii;
@@ -1427,9 +1659,9 @@
       });
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
         const btn = document.getElementById("btnExport");
-        const orig = btn.textContent;
-        btn.textContent = "✅ Copiado!";
-        setTimeout(() => btn.textContent = orig, 2000);
+        const orig = btn.innerHTML;
+        btn.innerHTML = `✅<span class="btn-text-desktop"> Copiado!</span>`;
+        setTimeout(() => btn.innerHTML = orig, 2000);
       });
     });
 
